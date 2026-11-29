@@ -34,6 +34,7 @@ class CICDLinter(CheckHookTool):
             types=["yaml"],
             files=self.ci_cd_files_pattern(),
             args=Args(
+                r'--ignore=label "ubuntu-26\.04-arm" is unknown',
                 r'--ignore=reusable workflow call "\$/.*" at "uses" is not following the format',  # noqa: E501
                 "--pyflakes=pyflakes",
                 f"--shellcheck={shell_linter_entry} {Args(*shell_linter_args)}",

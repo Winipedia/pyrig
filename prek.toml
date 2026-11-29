@@ -336,6 +336,7 @@ name = "lint ci cd"
 language = "system"
 entry = "uv run actionlint"
 args = [
+  "--ignore=label \"ubuntu-26\\.04-arm\" is unknown",
   "--ignore=reusable workflow call \"\\$/.*\" at \"uses\" is not following the format",
   "--pyflakes=pyflakes",
   "--shellcheck=uv run shellcheck --check-sourced --enable=all --external-sources --norc --shell=bash",
