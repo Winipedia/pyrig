@@ -11,7 +11,12 @@ from typing import Any, cast, override
 from pyrig_runtime.core.strings import snake_to_kebab_case
 from ruamel.yaml.comments import CommentedMap
 
-from pyrig.core.iterate import deep_sorted_dict, dict_insert, traverse_structure
+from pyrig.core.iterate import (
+    deep_sorted_dict,
+    dict_insert,
+    sorted_dict,
+    traverse_structure,
+)
 from pyrig.core.resources import resource_content, resource_name_from_func
 from pyrig.core.strings import normalize_func_name, reformat_name
 from pyrig.core.subprocesses import Args
@@ -1167,7 +1172,7 @@ class WorkflowConfigFile(YMLDictConfigFile):
         if with_ is not None:
             step["with"] = with_
         if env is not None:
-            step["env"] = env
+            step["env"] = sorted_dict(env)
 
         return commented_map(
             step,

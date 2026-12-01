@@ -742,14 +742,14 @@ class TestWorkflowConfigFile:
             if_condition="condition",
             uses=("action/checkout", "v2", "v2"),
             with_={"param": "value"},
-            env={"ENV_VAR": "value"},
+            env={"Z_ENV_VAR": "last", "A_ENV_VAR": "first"},
         )
         assert "run" in result
         assert result["shell"] == "bash"
         assert "if" in result
         assert "uses" in result
         assert "with" in result
-        assert "env" in result
+        assert list(result["env"]) == ["A_ENV_VAR", "Z_ENV_VAR"]
 
     def test_step_as_dict(self, my_test_workflow: type[WorkflowConfigFile]) -> None:
         """Test method."""
