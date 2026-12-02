@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import override
 
 import pytest
+from pyrig_fixtures.rig.configs.fixtures.config import FixturesConfigFile
 
 from pyrig.rig.configs.base.python import PythonConfigFile, PythonPackageConfigFile
 from pyrig.rig.configs.scratch import ScratchConfigFile
@@ -22,6 +23,11 @@ class TestPythonConfigFile:
         assert issubclass(ScratchConfigFile, PythonConfigFile)
         actual = ScratchConfigFile().extension()
         assert actual == expected, f"Expected {expected}, got {actual}"
+
+    def test_module_name(self) -> None:
+        """Test the module name derived from the config file path."""
+        assert ScratchConfigFile().module_name() == ".scratch"
+        assert FixturesConfigFile().module_name() == "tests.conftest"
 
     def test_source_root(self) -> None:
         """Test method."""

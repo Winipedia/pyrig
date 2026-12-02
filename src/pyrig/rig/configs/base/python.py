@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import override
 
 from pyrig.core.introspection.packages import make_package_dir
+from pyrig.core.introspection.paths import path_as_module_name
 from pyrig.rig.configs.base.string_ import StringConfigFile
 from pyrig.rig.tools.packages.manager import PackageManager
 from pyrig.rig.tools.programming_language import ProgrammingLanguage
@@ -40,6 +41,18 @@ class PythonConfigFile(StringConfigFile):
         """Return `"py"`, the fixed extension for Python source files."""
         return "py"
 
+    def module_name(self) -> str:
+        """Return the dotted name implied by this file's path.
+
+        The path is interpreted relative to `source_root()`. For a path to be
+        importable as a Python module, its components must be valid module names.
+        """
+        return path_as_module_name(self.path().relative_to(self.source_root()))
+
+    def tree(self) -> ast.Module:
+        """Return the AST of the Python source file represented by this config."""
+        return ast.parse(self.read_content())
+
     def source_root(self) -> Path:
         """Return the directory against which module paths for this file are resolved.
 
@@ -47,10 +60,6 @@ class PythonConfigFile(StringConfigFile):
         dedicated source directory override it.
         """
         return Path()
-
-    def tree(self) -> ast.Module:
-        """Return the AST of the Python source file represented by this config."""
-        return ast.parse(self.read_content())
 
 
 class PythonPackageConfigFile(PythonConfigFile):

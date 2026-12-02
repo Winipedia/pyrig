@@ -6,6 +6,7 @@ from ruamel.yaml import YAML
 from pyrig.rig.cli.make import inits, subcls
 from pyrig.rig.cli.remove import pyc
 from pyrig.rig.cli.subcommands import mk, rm, scratch
+from pyrig.rig.configs.base.python import PythonConfigFile
 from pyrig.rig.configs.base.workflow import WorkflowConfigFile
 from pyrig.rig.configs.community.code_of_conduct import CodeOfConductConfigFile
 from pyrig.rig.configs.community.contributing import ContributingConfigFile
@@ -80,6 +81,7 @@ _DEPENDENCY_SUBCLASS_OVERRIDES = (
 )
 _LIBRARY_USAGES = (
     PackageManager.production_environment,
+    PythonConfigFile.module_name,
     RemoteVersionController.file_url,
     RemoteVersionController.running_in_ci,
     WorkflowConfigFile.step_download_artifact,

@@ -38,6 +38,22 @@ def module_name_as_path(name: str) -> Path:
     return package_name_as_path(name).with_suffix(".py")
 
 
+def path_as_module_name(path: Path) -> str:
+    """Convert a relative `.py` file path to a dotted module name.
+
+    The path is interpreted relative to the directory that should be on
+    `sys.path`.
+
+    Args:
+        path: Relative path to a Python source file
+            (e.g., `Path("package/subpackage/module.py")`).
+
+    Returns:
+        Dotted Python module name (e.g., `"package.subpackage.module"`).
+    """
+    return ".".join(path.with_suffix("").parts)
+
+
 def package_name_as_path(name: str) -> Path:
     """Convert a dotted package name to a relative directory path.
 

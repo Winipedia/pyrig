@@ -9,6 +9,7 @@ from pyrig.core.introspection.paths import (
     module_file_path,
     module_name_as_path,
     package_name_as_path,
+    path_as_module_name,
 )
 from pyrig.rig.tests import mirror
 
@@ -41,3 +42,11 @@ def test_package_name_as_path() -> None:
     name = "package.subpackage.module"
     expected_path = Path("package/subpackage/module")
     assert package_name_as_path(name) == expected_path
+
+
+def test_path_as_module_name() -> None:
+    """Test conversion of a module file path."""
+    assert (
+        path_as_module_name(Path("package/subpackage/module.py"))
+        == "package.subpackage.module"
+    )
