@@ -1,8 +1,11 @@
-"""Parsing and manipulation of PEP 440 versions and version constraints."""
+"""Helper module for versions and requirements related stuff."""
 
+from collections.abc import Iterable
 from typing import Literal, overload
 
+from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 
@@ -28,6 +31,33 @@ def leveled_version(
     if level == "minor":
         return Version(f"{version.major}.{version.minor}")
     return version
+
+
+def requirement_exists(requirement: str, requirements: Iterable[str]) -> bool:
+    """Return whether an existing requirement covers the requested extras.
+
+    Distribution and extra names are normalized. Existing extras may include
+    more than requested; version constraints are not compared. Environment
+    markers must match.
+
+    Args:
+        requirement: Requirement to look for.
+        requirements: Existing requirement strings.
+
+    Returns:
+        Whether an existing requirement covers the requested name and extras.
+    """
+    requested = Requirement(requirement)
+    name = canonicalize_name(requested.name)
+    extras = {canonicalize_name(extra) for extra in requested.extras}
+    for existing in map(Requirement, requirements):
+        if (
+            canonicalize_name(existing.name) == name
+            and existing.marker == requested.marker
+            and extras <= {canonicalize_name(extra) for extra in existing.extras}
+        ):
+            return True
+    return False
 
 
 class VersionConstraint:

@@ -6,9 +6,6 @@ from pathlib import Path
 from typing import Any, Literal, cast, override
 
 from packaging.version import Version
-from pyrig_runtime.core.dependencies.distribution import (
-    distribution_requirement_as_module_name,
-)
 from pyrig_runtime.rig.cli import main
 
 from pyrig.core.iterate import deep_sorted_dict
@@ -16,7 +13,7 @@ from pyrig.core.resources import (
     resource_content,
     resource_name_from_func,
 )
-from pyrig.core.version import VersionConstraint, leveled_version
+from pyrig.core.version import VersionConstraint, leveled_version, requirement_exists
 from pyrig.rig import resources
 from pyrig.rig.configs.base.config_file import ConfigFile
 from pyrig.rig.configs.base.toml import TOMLConfigFile
@@ -221,27 +218,18 @@ class PyprojectConfigFile(TOMLConfigFile):
         Returns:
             The dependencies that were added, empty if none were missing.
         """
-        current_dependencies = set(
-            map(distribution_requirement_as_module_name, self.project_dependencies()),
-        )
+        current_dependencies = self.project_dependencies()
         dependencies = tuple(
             dependency
             for dependency in Tool.subclasses_runtime_dependencies()
-            if distribution_requirement_as_module_name(dependency)
-            not in current_dependencies
+            if not requirement_exists(dependency, current_dependencies)
         )
 
-        current_dev_dependencies = set(
-            map(
-                distribution_requirement_as_module_name,
-                self.project_dev_dependencies(),
-            ),
-        )
+        current_dev_dependencies = self.project_dev_dependencies()
         dev_dependencies = tuple(
             dependency
             for dependency in Tool.subclasses_dev_dependencies()
-            if distribution_requirement_as_module_name(dependency)
-            not in current_dev_dependencies
+            if not requirement_exists(dependency, current_dev_dependencies)
         )
         if dependencies:
             PackageManager.I.add_args(*dependencies).run()

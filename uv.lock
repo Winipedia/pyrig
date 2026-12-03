@@ -1307,7 +1307,7 @@ wheels = [
 
 [[package]]
 name = "pyrig"
-version = "19.61.1"
+version = "19.62.1"
 source = { editable = "." }
 dependencies = [
     { name = "inquirerpy" },

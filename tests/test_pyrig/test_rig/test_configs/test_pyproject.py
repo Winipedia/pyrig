@@ -115,6 +115,49 @@ class TestPyprojectConfigFile:
         add_group_dev_args_mock.assert_not_called()
         install_deps_mock.assert_not_called()
 
+    def test_add_additional_dependencies_with_extras(
+        self,
+        my_test_pyproject_config_file: type[PyprojectConfigFile],
+        mocker: MockerFixture,
+    ) -> None:
+        """Add missing extras in both dependency groups."""
+        config = my_test_pyproject_config_file()
+        config.dump(
+            {
+                "project": {"dependencies": ["reflex>=0.11"]},
+                "dependency-groups": {"dev": ["pytest>=9"]},
+            },
+        )
+        mocker.patch.object(
+            Tool,
+            Tool.subclasses_runtime_dependencies.__name__,
+            return_value=["reflex", "reflex[db]"],
+        )
+        mocker.patch.object(
+            Tool,
+            Tool.subclasses_dev_dependencies.__name__,
+            return_value=["pytest", "pytest[extra]"],
+        )
+        add = mocker.patch.object(
+            PackageManager,
+            PackageManager.add_args.__name__,
+            return_value=mocker.Mock(),
+        )
+        add_dev = mocker.patch.object(
+            PackageManager,
+            PackageManager.add_group_dev_args.__name__,
+            return_value=mocker.Mock(),
+        )
+        mocker.patch.object(
+            PackageManager,
+            PackageManager.install_dependencies.__name__,
+            return_value=mocker.Mock(),
+        )
+
+        assert config.add_additional_dependencies() == ("reflex[db]", "pytest[extra]")
+        add.assert_called_once_with("reflex[db]")
+        add_dev.assert_called_once_with("pytest[extra]")
+
     def test_authors_configs(self) -> None:
         """Test method."""
         authors = PyprojectConfigFile.I.authors_configs()

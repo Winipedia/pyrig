@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from packaging.version import Version
 
-from pyrig.core.version import VersionConstraint, leveled_version
+from pyrig.core.version import VersionConstraint, leveled_version, requirement_exists
 
 
 def test_leveled_version() -> None:
@@ -26,6 +26,34 @@ def test_leveled_version() -> None:
     new_version = leveled_version(version, "micro")
     expected = Version("3.8.1")
     assert new_version == expected
+
+
+@pytest.mark.parametrize(
+    ("requirement", "requirements", "expected"),
+    [
+        ("reflex[db]", ["reflex>=0.11"], False),
+        ("reflex[db]", ["reflex[db]>=0.11"], True),
+        ("reflex", ["reflex[db]>=0.11"], True),
+        ("reflex[db]", ["reflex[db,other]>=0.11"], True),
+        ("reflex[db]", ["reflex[other]>=0.11"], False),
+        ("Foo.Bar[DB_extra]", ["foo-bar[db-extra,other]>=1"], True),
+        ("reflex[db]", [], False),
+        ("reflex; python_version < '3.12'", ["reflex"], False),
+        (
+            "reflex; python_version < '3.12'",
+            ["reflex>=1; python_version < '3.12'"],
+            True,
+        ),
+    ],
+)
+def test_requirement_exists(
+    requirement: str,
+    requirements: list[str],
+    *,
+    expected: bool,
+) -> None:
+    """Compare names, extras, and markers independently of versions."""
+    assert requirement_exists(requirement, requirements) is expected
 
 
 @given(lower_minor=st.integers(min_value=0, max_value=20), span=st.integers(1, 10))
