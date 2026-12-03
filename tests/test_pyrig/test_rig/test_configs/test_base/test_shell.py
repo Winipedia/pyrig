@@ -77,6 +77,20 @@ class TestShellConfigFile:
         """Test method."""
         assert my_test_shell_config_file().required_env_vars() == ()
 
+    def test_required_env_vars_sorted(
+        self,
+        my_test_shell_config_file: type[ShellConfigFile],
+        mocker: MockerFixture,
+    ) -> None:
+        """Test method."""
+        script = my_test_shell_config_file()
+        mocker.patch.object(
+            script,
+            attribute=ShellConfigFile.required_env_vars.__name__,
+            return_value=("Z_VAR", "A_VAR"),
+        )
+        assert script.required_env_vars_sorted() == ["A_VAR", "Z_VAR"]
+
     def test_script(
         self,
         my_test_shell_config_file: type[ShellConfigFile],

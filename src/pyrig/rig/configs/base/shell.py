@@ -67,9 +67,7 @@ class ShellConfigFile(StringConfigFile):
         The shell exits if a variable is unset or empty. Return an empty string
         when no variables are required.
         """
-        return "\n".join(
-            f': "${{{var}:?}}"' for var in sorted(self.required_env_vars())
-        )
+        return "\n".join(f': "${{{var}:?}}"' for var in self.required_env_vars_sorted())
 
     def shebang_line(self) -> str:
         """Return the shebang pinning the interpreter to the shell dialect."""
@@ -78,6 +76,10 @@ class ShellConfigFile(StringConfigFile):
     def strict_mode_line(self) -> str:
         """Return line that makes the script strict."""
         return "set -o errexit -o nounset -o pipefail"
+
+    def required_env_vars_sorted(self) -> list[str]:
+        """Return the required environment variables sorted alphabetically."""
+        return sorted(self.required_env_vars())
 
     def required_env_vars(self) -> tuple[str, ...]:
         """Return names of environment variables the script requires.
