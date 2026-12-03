@@ -1,12 +1,29 @@
-"""Helper module for versions and requirements related stuff."""
+"""Utilities for Python package requirements and versions."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from typing import Literal, overload
 
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from packaging.version import Version
+
+
+def canonicalize_requirements(requirements: Iterable[str]) -> Iterator[str]:
+    """Yield canonical distribution names from requirements in input order.
+
+    Extras, version constraints, URLs, and markers are omitted. Duplicate
+    names are preserved.
+
+    Args:
+        requirements: Distribution requirement strings.
+
+    Yields:
+        Canonical distribution names.
+    """
+    return (
+        canonicalize_name(Requirement(requirement).name) for requirement in requirements
+    )
 
 
 def leveled_version(

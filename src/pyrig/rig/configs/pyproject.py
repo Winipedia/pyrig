@@ -9,11 +9,16 @@ from packaging.version import Version
 from pyrig_runtime.rig.cli import main
 
 from pyrig.core.iterate import deep_sorted_dict
+from pyrig.core.packaging import (
+    VersionConstraint,
+    canonicalize_requirements,
+    leveled_version,
+    requirement_exists,
+)
 from pyrig.core.resources import (
     resource_content,
     resource_name_from_func,
 )
-from pyrig.core.version import VersionConstraint, leveled_version, requirement_exists
 from pyrig.rig import resources
 from pyrig.rig.configs.base.config_file import ConfigFile
 from pyrig.rig.configs.base.toml import TOMLConfigFile
@@ -343,7 +348,13 @@ class PyprojectConfigFile(TOMLConfigFile):
             DependencyChecker.I.config_name(): {
                 "root": PackageManager.I.source_root().as_posix(),
                 "per_rule_ignores": {
-                    "DEP002": sorted(Tool.subclasses_runtime_dependencies()),
+                    "DEP002": sorted(
+                        set(
+                            canonicalize_requirements(
+                                Tool.subclasses_runtime_dependencies(),
+                            ),
+                        ),
+                    ),
                 },
             },
             DeadCodeChecker.I.config_name(): {

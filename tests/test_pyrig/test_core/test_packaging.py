@@ -1,11 +1,36 @@
 """module."""
 
+from collections.abc import Iterator
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from packaging.version import Version
 
-from pyrig.core.version import VersionConstraint, leveled_version, requirement_exists
+from pyrig.core.packaging import (
+    VersionConstraint,
+    canonicalize_requirements,
+    leveled_version,
+    requirement_exists,
+)
+
+
+def test_canonicalize_requirements() -> None:
+    """Yield normalized names lazily, preserving input order and duplicates."""
+    requirements = iter(
+        [
+            "Reflex[db]>=0.11",
+            "My_Package.Name[extra]; python_version >= '3.12'",
+            "reflex",
+            "My_Package @ https://example.com/package.whl",
+        ],
+    )
+    names = canonicalize_requirements(requirements)
+
+    assert isinstance(names, Iterator)
+    assert list(names) == ["reflex", "my-package-name", "reflex", "my-package"]
+    assert list(names) == []
+    assert list(canonicalize_requirements([])) == []
 
 
 def test_leveled_version() -> None:
