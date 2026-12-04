@@ -73,6 +73,7 @@ class VersionControlHookManager(Tool):
         priority: int,
         stages: Iterable[str] = ("pre-commit",),
         groups: Iterable[str] = (),
+        exclude: str | None = None,
     ) -> dict[str, Any]:
         """Build metadata for a builtin hook provided by prek itself.
 
@@ -84,6 +85,7 @@ class VersionControlHookManager(Tool):
                 `["pre-commit"]`.
             groups: Extra prek hook groups beyond `group_all()` to tag this
                 hook with.
+            exclude: Regex excluding matching file paths from this hook.
 
         Returns:
             Hook metadata dictionary in prek's built-in hook schema.
@@ -100,6 +102,8 @@ class VersionControlHookManager(Tool):
         }
         if args := method():
             hook["args"] = sorted(args)
+        if exclude is not None:
+            hook["exclude"] = exclude
         hook["stages"] = base_hook["stages"]
         hook["groups"] = base_hook["groups"]
         hook["priority"] = base_hook["priority"]

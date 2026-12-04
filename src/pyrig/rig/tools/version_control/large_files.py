@@ -6,6 +6,7 @@ from pyrig.core.subprocesses import Args
 from pyrig.rig.tools.base.hooks import CheckHookTool
 from pyrig.rig.tools.base.tool import Group
 from pyrig.rig.tools.formatting.end_of_file import EndOfFileFormatter
+from pyrig.rig.tools.packages.manager import PackageManager
 from pyrig.rig.tools.version_control.hooks.manager import VersionControlHookManager
 
 
@@ -16,7 +17,9 @@ class LargeFileChecker(CheckHookTool):
     def check_hook(self) -> dict[str, Any]:
         """Return the hook metadata for checking for accidentally added large files.
 
-        Left without a `types` restriction so it matches every file,
+        Excludes the package manager's generated lock file, which can
+        legitimately exceed the size limit.
+        Left without a `types` restriction so it matches every other file,
         binary included, since a large binary is exactly what this check
         exists to catch.
         Runs after the general text-fixing chain.
@@ -29,6 +32,7 @@ class LargeFileChecker(CheckHookTool):
             priority=VersionControlHookManager.I.deprioritize(
                 EndOfFileFormatter.I.format_hook(),
             ),
+            exclude=PackageManager.I.lock_file_pattern(),
         )
 
     @override

@@ -20,7 +20,7 @@ class TestTOMLLinter:
         format_hook = TOMLLinter.I.format_hook()
         assert hook["priority"] > format_hook["priority"]
         assert hook["types"] == ["toml"]
-        assert hook["exclude"] == TOMLLinter.I.lock_file_exclude_pattern()
+        assert hook["exclude"] == PackageManager.I.lock_file_pattern()
         assert hook["args"] == ["--error-on-warnings"]
 
     def test_format_args(self) -> None:
@@ -35,7 +35,7 @@ class TestTOMLLinter:
         secrets_hook = SecretsChecker.I.check_hook()
         assert hook["priority"] > secrets_hook["priority"]
         assert hook["types"] == ["toml"]
-        assert hook["exclude"] == TOMLLinter.I.lock_file_exclude_pattern()
+        assert hook["exclude"] == PackageManager.I.lock_file_pattern()
 
     def test_format_toml(self) -> None:
         """Test method."""
@@ -63,10 +63,6 @@ class TestTOMLLinter:
         """Test method."""
         base_args = TOMLLinter.I.check_args()
         assert TOMLLinter.I.lint_toml() == PackageManager.I.run_args(*base_args)
-
-    def test_lock_file_exclude_pattern(self) -> None:
-        """Test method."""
-        assert TOMLLinter.I.lock_file_exclude_pattern() == "^uv\\.lock$"
 
     def test_name(self) -> None:
         """Test method."""

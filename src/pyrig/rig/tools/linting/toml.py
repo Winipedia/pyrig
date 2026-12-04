@@ -1,6 +1,5 @@
 """Command-line wrapper for the TOML linter and formatter."""
 
-import re
 from typing import Any, override
 
 from pyrig.core.subprocesses import Args
@@ -36,7 +35,7 @@ class TOMLLinter(CheckFormatHookTool):
             self.lint_toml,
             priority=VersionControlHookManager.I.deprioritize(self.format_hook()),
             types=["toml"],
-            exclude=self.lock_file_exclude_pattern(),
+            exclude=PackageManager.I.lock_file_pattern(),
             args=Args("--error-on-warnings"),
         )
 
@@ -85,7 +84,7 @@ class TOMLLinter(CheckFormatHookTool):
                 SecretsChecker.I.check_hook(),
             ),
             types=["toml"],
-            exclude=self.lock_file_exclude_pattern(),
+            exclude=PackageManager.I.lock_file_pattern(),
         )
 
     @override
@@ -127,11 +126,3 @@ class TOMLLinter(CheckFormatHookTool):
             Args for `uv run tombi format`.
         """
         return PackageManager.I.run_args(*self.format_args())
-
-    def lock_file_exclude_pattern(self) -> str:
-        r"""Return a regex matching only the package manager's lock file.
-
-        Returns:
-            A regex anchored to the lock file's path, e.g. `^uv\.lock$`.
-        """
-        return rf"^{re.escape(PackageManager.I.lock_file().as_posix())}$"

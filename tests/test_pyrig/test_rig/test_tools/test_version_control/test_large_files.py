@@ -24,6 +24,7 @@ class TestLargeFileChecker:
         assert hook["priority"] > eof_hook["priority"]
         assert "types" not in hook
         assert hook["args"] == ["--enforce-all"]
+        assert hook["exclude"] == r"^uv\.lock$"
 
     def test_dev_dependencies(self) -> None:
         """Test method."""

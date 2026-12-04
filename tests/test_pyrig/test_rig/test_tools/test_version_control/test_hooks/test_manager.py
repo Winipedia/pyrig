@@ -25,6 +25,12 @@ class TestVersionControlHookManager:
             "groups": ["all", "checks"],
             "priority": 2,
         }
+        hook = VersionControlHookManager.I.builtin_hook(
+            VersionControlHookManager.I.run_args,
+            priority=2,
+            exclude=r"^uv\.lock$",
+        )
+        assert hook["exclude"] == r"^uv\.lock$"
 
     def test_deprioritize(self) -> None:
         """Test method."""

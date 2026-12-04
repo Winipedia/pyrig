@@ -491,6 +491,7 @@ priority = 8
 
 [[repos.hooks]]
 id = "check-added-large-files"
+exclude = "^uv\\.lock$"
 args = [
   "--enforce-all",
 ]

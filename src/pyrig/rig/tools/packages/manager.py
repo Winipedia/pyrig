@@ -1,5 +1,6 @@
 """Wrapper for the project's package manager and source of its layout conventions."""
 
+import re
 from pathlib import Path
 from typing import Any, override
 
@@ -99,9 +100,13 @@ class PackageManager(VersionControlHookTool):
         """
         return [snake_to_kebab_case(self.build_backend())]
 
-    def lock_file(self) -> Path:
-        """Return `Path("uv.lock")`, relative to the project root."""
-        return Path("uv.lock")
+    def lock_file_pattern(self) -> str:
+        r"""Return a regex matching only the package manager's lock file.
+
+        Returns:
+            A regex anchored to the lock file's path, e.g. `^uv\.lock$`.
+        """
+        return rf"^{re.escape(self.lock_file().as_posix())}$"
 
     def package_root(self) -> Path:
         """Return the directory where the importable package lives.
@@ -228,6 +233,10 @@ class PackageManager(VersionControlHookTool):
     def env_var_no_install(self) -> dict[str, str]:
         """Return `{"UV_NO_SYNC": "1"}`."""
         return {self.env_var_name_no_install(): "1"}
+
+    def lock_file(self) -> Path:
+        """Return `Path("uv.lock")`, relative to the project root."""
+        return Path("uv.lock")
 
     def package_name(self) -> str:
         """Return the importable Python package name.

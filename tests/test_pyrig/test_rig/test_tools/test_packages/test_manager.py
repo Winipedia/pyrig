@@ -173,6 +173,10 @@ class TestPackageManager:
         """Test method."""
         assert PackageManager.I.lock_file() == Path("uv.lock")
 
+    def test_lock_file_pattern(self) -> None:
+        """Test method."""
+        assert PackageManager.I.lock_file_pattern() == r"^uv\.lock$"
+
     def test_name(self) -> None:
         """Test method."""
         result = PackageManager.I.name()
