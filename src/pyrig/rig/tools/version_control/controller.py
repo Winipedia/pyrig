@@ -42,10 +42,10 @@ class VersionController(Tool):
     @classmethod
     @cache
     def repo_owner(cls) -> str:
-        """Return the resolved repository owner, cached for the process lifetime.
+        """Return the repository owner, cached for the process lifetime.
 
         Returns:
-            The repository owner.
+            The owner returned by `resolve_repo_owner()`.
         """
         return cls().resolve_repo_owner()
 
@@ -147,23 +147,10 @@ class VersionController(Tool):
         return self.config_get_args("user.email", *args)
 
     def resolve_repo_owner(self) -> str:
-        """Return the repository owner.
-
-        Resolves the repository owner using the following fallback order:
-        1. The name already written to `pyproject.toml`'s first maintainer entry.
-        2. The owner parsed from the remote origin URL.
-        3. The local git `user.name` (normalized).
-
-        Returns:
-            The resolved repository owner.
-        """
+        """Return the first maintainer's name, or the default repository owner."""
         from pyrig.rig.configs.pyproject import PyprojectConfigFile  # noqa: PLC0415
 
-        return (
-            PyprojectConfigFile.I.maintainer_name()
-            or self.remote_repo_owner()
-            or self.normalized_username()
-        )
+        return PyprojectConfigFile.I.maintainer_name() or self.default_repo_owner()
 
     def rev_parse_verify_args(self, *args: str) -> Args:
         """Build arguments for `git rev-parse --verify`.
@@ -175,6 +162,29 @@ class VersionController(Tool):
             Args for `git rev-parse --verify [args]`.
         """
         return self.rev_parse_args("--verify", *args)
+
+    def default_repo_owner(self) -> str:
+        """Resolve the repository owner from Git.
+
+        Resolves the repository owner using the following fallback order:
+        1. The owner parsed from the remote origin URL.
+        2. The normalized git username.
+
+        Returns:
+            The resolved repository owner.
+        """
+        return self.remote_repo_owner() or self.normalized_username()
+
+    def rev_parse_args(self, *args: str) -> Args:
+        """Build arguments for `git rev-parse`.
+
+        Args:
+            *args: Additional arguments appended to the command.
+
+        Returns:
+            Args for `git rev-parse [args]`.
+        """
+        return self.args("rev-parse", *args)
 
     def normalized_username(self) -> str:
         """Return the git `user.name` with spaces removed.
@@ -207,17 +217,6 @@ class VersionController(Tool):
         url = url.removeprefix("/").removeprefix(":")
         # the url left must have the format: owner/repo.git
         return url.split("/")[0]
-
-    def rev_parse_args(self, *args: str) -> Args:
-        """Build arguments for `git rev-parse`.
-
-        Args:
-            *args: Additional arguments appended to the command.
-
-        Returns:
-            Args for `git rev-parse [args]`.
-        """
-        return self.args("rev-parse", *args)
 
     def remote_url(self) -> str:
         """Return the remote origin URL configured for this repository.

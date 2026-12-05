@@ -85,10 +85,13 @@ class TestPyprojectConfigFile:
         added = my_test_pyproject_config_file().add_additional_dependencies()
 
         assert added == ("new-runtime-dep", "new-dev-dep")
+        runtime_deps_mock.assert_called_once()
+        dev_deps_mock.assert_called_once()
         add_args_mock.assert_called_once_with("new-runtime-dep")
         add_args_mock.return_value.run.assert_called_once()
         add_group_dev_args_mock.assert_called_once_with("new-dev-dep")
         add_group_dev_args_mock.return_value.run.assert_called_once()
+        install_deps_mock.assert_called_once()
         install_deps_mock.return_value.run.assert_called_once()
 
         # cache was cleared and the config re-dumped; since add_args/
@@ -111,6 +114,8 @@ class TestPyprojectConfigFile:
         added_again = my_test_pyproject_config_file().add_additional_dependencies()
 
         assert added_again == ()
+        assert runtime_deps_mock.call_args_list == [mocker.call(), mocker.call()]
+        assert dev_deps_mock.call_args_list == [mocker.call(), mocker.call()]
         add_args_mock.assert_not_called()
         add_group_dev_args_mock.assert_not_called()
         install_deps_mock.assert_not_called()
@@ -128,12 +133,12 @@ class TestPyprojectConfigFile:
                 "dependency-groups": {"dev": ["pytest>=9"]},
             },
         )
-        mocker.patch.object(
+        runtime_deps_mock = mocker.patch.object(
             Tool,
             Tool.subclasses_runtime_dependencies.__name__,
             return_value=["reflex", "reflex[db]"],
         )
-        mocker.patch.object(
+        dev_deps_mock = mocker.patch.object(
             Tool,
             Tool.subclasses_dev_dependencies.__name__,
             return_value=["pytest", "pytest[extra]"],
@@ -148,15 +153,21 @@ class TestPyprojectConfigFile:
             PackageManager.add_group_dev_args.__name__,
             return_value=mocker.Mock(),
         )
-        mocker.patch.object(
+        install_deps_mock = mocker.patch.object(
             PackageManager,
             PackageManager.install_dependencies.__name__,
             return_value=mocker.Mock(),
         )
 
         assert config.add_additional_dependencies() == ("reflex[db]", "pytest[extra]")
+        runtime_deps_mock.assert_called_once()
+        dev_deps_mock.assert_called_once()
         add.assert_called_once_with("reflex[db]")
+        add.return_value.run.assert_called_once()
         add_dev.assert_called_once_with("pytest[extra]")
+        add_dev.return_value.run.assert_called_once()
+        install_deps_mock.assert_called_once()
+        install_deps_mock.return_value.run.assert_called_once()
 
     def test_authors_configs(self) -> None:
         """Test method."""
@@ -170,6 +181,42 @@ class TestPyprojectConfigFile:
         """Test method."""
         content = PyprojectConfigFile.I.path().read_text(encoding="utf-8")
         assert "tool.uv" not in content
+
+    def test_default_maintainer(self, mocker: MockerFixture) -> None:
+        """Test method."""
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value="TestOwner",
+        )
+        email_mock = mocker.patch.object(
+            VersionController,
+            VersionController.email.__name__,
+            return_value="test@example.com",
+        )
+        assert PyprojectConfigFile.I.default_maintainer() == {
+            "name": "TestOwner",
+            "email": "test@example.com",
+        }
+        owner_mock.assert_called_once()
+        email_mock.assert_called_once()
+
+    def test_default_maintainers(self, mocker: MockerFixture) -> None:
+        """Test method."""
+        maintainer = {"name": "TestOwner", "email": "test@example.com"}
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value=maintainer["name"],
+        )
+        email_mock = mocker.patch.object(
+            VersionController,
+            VersionController.email.__name__,
+            return_value=maintainer["email"],
+        )
+        assert PyprojectConfigFile.I.default_maintainers() == [maintainer]
+        owner_mock.assert_called_once()
+        email_mock.assert_called_once()
 
     def test_dependencies(self) -> None:
         """Test method."""
@@ -191,9 +238,11 @@ class TestPyprojectConfigFile:
         mocker: MockerFixture,
     ) -> None:
         """Test method."""
-        # make sure repo owner is cached before entering non git folder tmp
-        assert VersionController.I.repo_owner()
-        assert VersionController.I.repo_owner()
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value="TestOwner",
+        )
         # avoid depending on a configured git user.email (absent in CI)
         email_mock = mocker.patch.object(
             VersionController,
@@ -201,7 +250,8 @@ class TestPyprojectConfigFile:
             return_value="fallback@example.com",
         )
         my_test_pyproject_config_file().validate()
-        email_mock.assert_called()
+        assert owner_mock.call_args_list == [mocker.call()] * 4
+        assert email_mock.call_args_list == [mocker.call()] * 4
         config = my_test_pyproject_config_file().load()
         config["project"]["requires-python"] = ">=3.8, <3.12"
         my_test_pyproject_config_file().dump(config)
@@ -237,9 +287,11 @@ class TestPyprojectConfigFile:
         mocker: MockerFixture,
     ) -> None:
         """Test method."""
-        # make sure repo owner is cached before entering non git folder tmp
-        assert VersionController.I.repo_owner()
-        assert VersionController.I.repo_owner()
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value="TestOwner",
+        )
         # avoid depending on a configured git user.email (absent in CI)
         email_mock = mocker.patch.object(
             VersionController,
@@ -247,7 +299,8 @@ class TestPyprojectConfigFile:
             return_value="fallback@example.com",
         )
         my_test_pyproject_config_file().validate()
-        email_mock.assert_called()
+        assert owner_mock.call_args_list == [mocker.call()] * 4
+        assert email_mock.call_args_list == [mocker.call()] * 4
         config = my_test_pyproject_config_file().load()
         config["project"]["requires-python"] = ">=3.8, <3.12"
         my_test_pyproject_config_file().dump(config)
@@ -289,22 +342,33 @@ class TestPyprojectConfigFile:
         """Test method."""
         assert PyprojectConfigFile.I.maintainer_email() == "winipedia@gmx.de"
 
+    @pytest.mark.parametrize("project", [{}, {"maintainers": []}])
     def test_maintainer_email_fallback(
         self,
         my_test_pyproject_config_file: type[PyprojectConfigFile],
         mocker: MockerFixture,
+        project: dict[str, Any],
     ) -> None:
         """Test method."""
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value="FallbackOwner",
+        )
         email_mock = mocker.patch.object(
             VersionController,
             VersionController.email.__name__,
             return_value="fallback@example.com",
         )
-        my_test_pyproject_config_file().dump({"project": {}})
+        my_test_pyproject_config_file().dump({"project": project})
+        assert my_test_pyproject_config_file().maintainers() == [
+            {"name": "FallbackOwner", "email": "fallback@example.com"},
+        ]
         assert my_test_pyproject_config_file().maintainer_email() == (
             "fallback@example.com"
         )
-        email_mock.assert_called_once()
+        assert owner_mock.call_args_list == [mocker.call(), mocker.call()]
+        assert email_mock.call_args_list == [mocker.call(), mocker.call()]
 
     def test_maintainer_name(self) -> None:
         """Test method."""
@@ -313,11 +377,17 @@ class TestPyprojectConfigFile:
         )
         assert PyprojectConfigFile.I.maintainer_name() == "Winipedia"
 
-    def test_maintainers(self) -> None:
+    def test_maintainers(
+        self,
+        my_test_pyproject_config_file: type[PyprojectConfigFile],
+    ) -> None:
         """Test method."""
-        assert PyprojectConfigFile.I.maintainers()
-        assert isinstance(PyprojectConfigFile.I.maintainers(), list)
-        assert all(isinstance(m, dict) for m in PyprojectConfigFile.I.maintainers())
+        maintainers = [
+            {"name": "TestOwner", "email": "test@example.com"},
+            {"name": "OtherMaintainer"},
+        ]
+        my_test_pyproject_config_file().dump({"project": {"maintainers": maintainers}})
+        assert my_test_pyproject_config_file().maintainers() == maintainers
 
     def test_maintainers_configs(self) -> None:
         """Test method."""
@@ -438,9 +508,11 @@ class TestPyprojectConfigFile:
         mocker: MockerFixture,
     ) -> None:
         """Test method."""
-        # make sure repo owner is cached before entering non git folder tmp
-        assert VersionController.I.repo_owner()
-        assert VersionController.I.repo_owner()
+        owner_mock = mocker.patch.object(
+            VersionController,
+            VersionController.default_repo_owner.__name__,
+            return_value="TestOwner",
+        )
         # avoid depending on a configured git user.email (absent in CI)
         email_mock = mocker.patch.object(
             VersionController,
@@ -448,7 +520,8 @@ class TestPyprojectConfigFile:
             return_value="fallback@example.com",
         )
         my_test_pyproject_config_file().validate()
-        email_mock.assert_called()
+        assert owner_mock.call_args_list == [mocker.call()] * 4
+        assert email_mock.call_args_list == [mocker.call()] * 4
         config = my_test_pyproject_config_file().load()
         config["project"]["requires-python"] = ">=3.8, <3.12"
         my_test_pyproject_config_file().dump(config)
@@ -573,7 +646,7 @@ class TestPyprojectConfigFile:
         )
         my_test_pyproject_config_file().validate()
         mock_add.assert_called_once()
-        email_mock.assert_called()
+        assert email_mock.call_args_list == [mocker.call()] * 4
 
 
 @pytest.fixture

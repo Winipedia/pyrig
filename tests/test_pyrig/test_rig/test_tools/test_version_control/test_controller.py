@@ -3,6 +3,7 @@
 from contextlib import chdir
 from pathlib import Path
 
+import pytest
 from pytest_mock import MockerFixture
 
 from pyrig.core.subprocesses import Args, run_subprocess_cached
@@ -63,6 +64,40 @@ class TestVersionController:
         """Test method."""
         result = VersionController.I.default_branch()
         assert result == "main"
+
+    @pytest.mark.parametrize(
+        ("remote_url", "username", "expected"),
+        [
+            ("https://github.com/RemoteOwner/REPO.git", "Test User", "RemoteOwner"),
+            ("", "Test User", "TestUser"),
+            ("", "TestUser", "TestUser"),
+            ("git@github.com:OWNER/REPO.git", "Test User", "OWNER"),
+        ],
+    )
+    def test_default_repo_owner(
+        self,
+        mocker: MockerFixture,
+        remote_url: str,
+        username: str,
+        expected: str,
+    ) -> None:
+        """Test method."""
+        remote_mock = mocker.patch.object(
+            VersionController,
+            VersionController.remote_url.__name__,
+            return_value=remote_url,
+        )
+        username_mock = mocker.patch.object(
+            VersionController,
+            VersionController.username.__name__,
+            return_value=username,
+        )
+        assert VersionController.I.default_repo_owner() == expected
+        remote_mock.assert_called_once()
+        if remote_url:
+            username_mock.assert_not_called()
+        else:
+            username_mock.assert_called_once()
 
     def test_dev_dependencies(self) -> None:
         """Test method."""
@@ -174,48 +209,31 @@ class TestVersionController:
         result = VersionController.I.repo_owner()
         assert isinstance(result, str)
 
-    def test_resolve_repo_owner(self, mocker: MockerFixture) -> None:
+    @pytest.mark.parametrize(
+        ("maintainer_name", "expected"),
+        [("MetadataOwner", "MetadataOwner"), ("", "GitOwner")],
+    )
+    def test_resolve_repo_owner(
+        self,
+        mocker: MockerFixture,
+        maintainer_name: str,
+        expected: str,
+    ) -> None:
         """Test method."""
-        maintainer_name_mock = mocker.patch.object(
-            PyprojectConfigFile,
-            PyprojectConfigFile.maintainer_name.__name__,
-            return_value=None,
+        mocker.patch.dict(
+            PyprojectConfigFile.I.safe_load()["project"],
+            {"maintainers": [{"name": maintainer_name, "email": "test@example.com"}]},
         )
-
-        result = VersionController().resolve_repo_owner()
-        assert result == "Winipedia"
-        maintainer_name_mock.assert_called_once()
-
-        # mock remote_url to return empty string
-        remote_mock = mocker.patch.object(
+        default_owner_mock = mocker.patch.object(
             VersionController,
-            VersionController.remote_url.__name__,
-            return_value="",
+            VersionController.default_repo_owner.__name__,
+            return_value="GitOwner",
         )
-        username_mock = mocker.patch.object(
-            VersionController,
-            VersionController.username.__name__,
-            return_value="Test User",
-        )
-        result = VersionController().resolve_repo_owner()
-        owner = result
-        assert owner == "TestUser"
-        username_mock.assert_called_once()
-        remote_mock.assert_called_once()
-
-        username_mock.return_value = "TestUser"
-        result = VersionController().resolve_repo_owner()
-        assert result == "TestUser"
-
-        # make it return a https remote url
-        remote_mock.return_value = "https://github.com/OWNER/REPO.git"
-        result = VersionController().resolve_repo_owner()
-        assert result == "OWNER"
-
-        # make it return a ssh remote url
-        remote_mock.return_value = "git@github.com:OWNER/REPO.git"
-        result = VersionController().resolve_repo_owner()
-        assert result == "OWNER"
+        assert VersionController.I.resolve_repo_owner() == expected
+        if maintainer_name:
+            default_owner_mock.assert_not_called()
+        else:
+            default_owner_mock.assert_called_once()
 
     def test_rev_parse_args(self) -> None:
         """Test method."""

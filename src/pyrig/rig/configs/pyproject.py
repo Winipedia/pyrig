@@ -188,14 +188,6 @@ class PyprojectConfigFile(TOMLConfigFile):
             level,
         )
 
-    def maintainer_name(self) -> str | None:
-        """Read the first maintainer's name from `pyproject.toml`.
-
-        Returns:
-            Name string from `pyproject.toml`, or `None` if absent.
-        """
-        return self.first_maintainer().get("name")
-
     def supported_python_versions(self) -> tuple[Version, ...]:
         """Return all Python minor versions within the requires-python range.
 
@@ -424,7 +416,7 @@ class PyprojectConfigFile(TOMLConfigFile):
         """Assemble the required `maintainers` section of `pyproject.toml`."""
         return [
             {
-                "name": VersionController.I.repo_owner(),
+                "name": self.maintainer_name(),
                 "email": self.maintainer_email(),
             },
         ]
@@ -463,31 +455,58 @@ class PyprojectConfigFile(TOMLConfigFile):
         return self.safe_load().get("tool", {})
 
     def maintainer_email(self) -> str:
-        """Read the first maintainer's email from `pyproject.toml`.
+        """Return the first maintainer's email.
 
         Returns:
-            Email string from `pyproject.toml`, or the configured git user
-            email if absent.
+            The first maintainer's email.
         """
-        return self.first_maintainer().get("email") or VersionController.I.email()
+        return self.first_maintainer()["email"]
+
+    def maintainer_name(self) -> str:
+        """Return the first maintainer's name.
+
+        Returns:
+            The first maintainer's name.
+        """
+        return self.first_maintainer()["name"]
 
     def first_maintainer(self) -> dict[str, str]:
-        """Read the first maintainer's information from `pyproject.toml`.
+        """Return the first maintainer.
 
         Returns:
-            Dictionary containing the first maintainer's information from
-            `pyproject.toml`, or an empty dictionary if absent.
+            The first entry returned by `maintainers()`.
         """
         return self.maintainers()[0]
 
     def maintainers(self) -> list[dict[str, str]]:
-        """Read all maintainers' information from `pyproject.toml`.
+        """Read maintainers from `pyproject.toml`.
 
         Returns:
-            List of dictionaries containing maintainers' information from
-            `pyproject.toml`, or list containing an empty dictionary if absent.
+            Existing entries unchanged, or defaults if the list is missing or empty.
         """
-        return cast(
-            "list[dict[str, str]]",
-            self.safe_load().get("project", {}).get("maintainers", [{}]),
+        return (
+            cast(
+                "list[dict[str, str]]",
+                self.safe_load().get("project", {}).get("maintainers", []),
+            )
+            or self.default_maintainers()
         )
+
+    def default_maintainers(self) -> list[dict[str, str]]:
+        """Get the default maintainers list.
+
+        Returns:
+            List containing the default maintainer's information.
+        """
+        return [self.default_maintainer()]
+
+    def default_maintainer(self) -> dict[str, str]:
+        """Get the default maintainer information.
+
+        Returns:
+            Dictionary containing the name and email derived from version control.
+        """
+        return {
+            "name": VersionController.I.default_repo_owner(),
+            "email": VersionController.I.email(),
+        }
