@@ -108,7 +108,7 @@ from pyrig.rig.tools.typing.checker import TypeChecker as BaseTypeChecker
 
 
 class TypeChecker(BaseTypeChecker):
-    """You can override methods from the base class to customize behavior."""
+    """Type-safe wrapper for the `ty` static type checker."""
 ```
 
 3. Implement the overrides
@@ -178,7 +178,7 @@ from pyrig.rig.configs.pyproject import PyprojectConfigFile as BasePyprojectConf
 
 
 class PyprojectConfigFile(BasePyprojectConfigFile):
-    """You can override methods from the base class to customize behavior."""
+    """The project's `pyproject.toml` file, derived from live project state."""
 ```
 
 `PyprojectConfigFile.tool_configs()` assembles the `[tool]` section from

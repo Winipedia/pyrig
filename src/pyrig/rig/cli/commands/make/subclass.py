@@ -27,10 +27,17 @@ def make_subclass(reference: tuple[str, str] | None) -> None:
             subclass, or `None` to choose one interactively.
     """
     if reference is None:
-        subclass = choose_subclass()
-        module_name, cls_name = subclass.__module__, subclass.__name__
+        cls = choose_subclass()
+        module_name, cls_name = cls.__module__, cls.__name__
     else:
         module_name, cls_name = reference
+        cls = cast(
+            "type[DependencySubclass]",
+            getattr(
+                import_module(module_name),
+                cls_name,
+            ),
+        )
 
     config_file = CopyModuleDocstringConfigFile.generate_subclass(
         import_module(module_name),
@@ -38,12 +45,16 @@ def make_subclass(reference: tuple[str, str] | None) -> None:
     config_file.validate()
     content = config_file.read_content()
 
+    cls_docstring = (
+        cls.__doc__
+        or "You can override methods from the base class to customize behavior."
+    )
     content += f'''
 from {module_name} import {cls_name} as Base{cls_name}
 
 
 class {cls_name}(Base{cls_name}):
-    """You can override methods from the base class to customize behavior."""
+    """{cls_docstring}"""
 '''
 
     config_file.write_content(content)
@@ -59,17 +70,17 @@ def choose_subclass() -> type[DependencySubclass]:
     Returns:
         The class chosen by the user.
     """
-    subclass_choices = set(DependencySubclass.subclasses())
+    cls_choices = set(DependencySubclass.subclasses())
 
-    concrete_subclass_choices = set(filter_concrete_classes(subclass_choices))
-    abstract_subclass_choices = subclass_choices - concrete_subclass_choices
+    concrete_cls_choices = set(filter_concrete_classes(cls_choices))
+    abstract_cls_choices = cls_choices - concrete_cls_choices
 
     concrete_choices = (
         {
             "name": str(cls()),
             "value": cls,
         }
-        for cls in concrete_subclass_choices
+        for cls in concrete_cls_choices
     )
 
     abstract_choices = (
@@ -77,7 +88,7 @@ def choose_subclass() -> type[DependencySubclass]:
             "name": str(cls),
             "value": cls,
         }
-        for cls in abstract_subclass_choices
+        for cls in abstract_cls_choices
     )
 
     choices = sorted(

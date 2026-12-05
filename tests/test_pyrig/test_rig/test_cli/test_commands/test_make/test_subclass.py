@@ -48,6 +48,10 @@ def test_make_subclass(tmp_path: Path, mocker: MockerFixture) -> None:
             in content
         )
         assert "Pyrigger as BasePyrigger\n\n\nclass Pyrigger(BasePyrigger):" in content
+        docstring = Pyrigger.__doc__
+        assert isinstance(docstring, str)
+        assert len(docstring) > 0
+        assert docstring in content
 
 
 def test_make_subclass_with_reference(
