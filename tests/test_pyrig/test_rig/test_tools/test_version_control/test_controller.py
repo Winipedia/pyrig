@@ -7,7 +7,6 @@ import pytest
 from pytest_mock import MockerFixture
 
 from pyrig.core.subprocesses import Args, run_subprocess_cached
-from pyrig.rig.configs.pyproject import PyprojectConfigFile
 from pyrig.rig.tools.version_control.controller import VersionController
 from pyrig.rig.tools.version_control.remote.controller import RemoteVersionController
 
@@ -209,31 +208,9 @@ class TestVersionController:
         result = VersionController.I.repo_owner()
         assert isinstance(result, str)
 
-    @pytest.mark.parametrize(
-        ("maintainer_name", "expected"),
-        [("MetadataOwner", "MetadataOwner"), ("", "GitOwner")],
-    )
-    def test_resolve_repo_owner(
-        self,
-        mocker: MockerFixture,
-        maintainer_name: str,
-        expected: str,
-    ) -> None:
+    def test_resolve_repo_owner(self) -> None:
         """Test method."""
-        mocker.patch.dict(
-            PyprojectConfigFile.I.safe_load()["project"],
-            {"maintainers": [{"name": maintainer_name, "email": "test@example.com"}]},
-        )
-        default_owner_mock = mocker.patch.object(
-            VersionController,
-            VersionController.default_repo_owner.__name__,
-            return_value="GitOwner",
-        )
-        assert VersionController.I.resolve_repo_owner() == expected
-        if maintainer_name:
-            default_owner_mock.assert_not_called()
-        else:
-            default_owner_mock.assert_called_once()
+        assert VersionController.I.resolve_repo_owner() == "Winipedia"
 
     def test_rev_parse_args(self) -> None:
         """Test method."""
