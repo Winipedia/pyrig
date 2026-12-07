@@ -62,6 +62,19 @@ class PythonConfigFile(StringConfigFile):
         return Path()
 
 
+class InitConfigFile(PythonConfigFile):
+    """Base class for Python package initializer files.
+
+    Fixes the filename stem to `"__init__"`; subclasses still provide the
+    parent directory and required content.
+    """
+
+    @override
+    def stem(self) -> str:
+        """Return `"__init__"`, the fixed filename stem for package initializers."""
+        return "__init__"
+
+
 class PythonPackageConfigFile(PythonConfigFile):
     """Base class for Python source files that require a valid package tree.
 

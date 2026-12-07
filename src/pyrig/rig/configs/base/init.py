@@ -7,9 +7,10 @@ from pyrig.rig.configs.base.copy_module import (
     CopyModuleConfigFile,
     CopyModuleDocstringConfigFile,
 )
+from pyrig.rig.configs.base.python import InitConfigFile
 
 
-class CopyInitConfigFile(CopyModuleConfigFile):
+class CopyInitConfigFile(InitConfigFile, CopyModuleConfigFile):
     """Base class for `__init__.py` config files copying a source module's content.
 
     The generated file is always named `__init__.py` and is placed inside the
@@ -30,11 +31,6 @@ class CopyInitConfigFile(CopyModuleConfigFile):
             Path to the `__init__.py` that will be written.
         """
         return super().module_path().with_suffix("") / self.filename()
-
-    @override
-    def stem(self) -> str:
-        """Return `"__init__"` as the filename stem."""
-        return "__init__"
 
 
 class CopyInitDocstringConfigFile(CopyInitConfigFile, CopyModuleDocstringConfigFile):

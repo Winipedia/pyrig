@@ -9,9 +9,31 @@ from typing import override
 import pytest
 from pyrig_fixtures.rig.configs.fixtures.config import FixturesConfigFile
 
-from pyrig.rig.configs.base.python import PythonConfigFile, PythonPackageConfigFile
+from pyrig.rig.configs.base.python import (
+    InitConfigFile,
+    PythonConfigFile,
+    PythonPackageConfigFile,
+)
 from pyrig.rig.configs.scratch import ScratchConfigFile
 from pyrig.rig.tools.packages.manager import PackageManager
+
+
+class TestInitConfigFile:
+    """Test class."""
+
+    def test_stem(self) -> None:
+        """Test method."""
+
+        class MyInitConfigFile(InitConfigFile):
+            @override
+            def parent_path(self) -> Path:
+                return Path()
+
+            @override
+            def content(self) -> str:
+                return """from typing import Any"""
+
+        assert MyInitConfigFile().stem() == "__init__"
 
 
 class TestPythonConfigFile:
