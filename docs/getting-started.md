@@ -94,9 +94,9 @@ You will need a [GitHub](https://github.com) account.
 1. Go to GitHub Settings → Developer settings → Personal access tokens →
 Fine-grained tokens
 2. Under Repository permissions, set:
-   - Administration: Read and write (for applying repository settings,
-     protection rulesets, and more in the repository workflow called by deploy)
-   - Pages: Read and write (for enabling GitHub Pages in the documentation workflow)
+    - Administration: Read and write (for applying repository settings,
+      protection rulesets, and more in the repository workflow called by deploy)
+    - Pages: Read and write (for enabling GitHub Pages in the documentation workflow)
 3. Generate token
 4. **Copy token immediately** (you won't see it again)
 5. Add token to your repository secrets as `REPO_TOKEN`
