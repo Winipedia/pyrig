@@ -10,8 +10,8 @@ class FuzzTester(Tool):
 
     @override
     def dev_dependencies(self) -> tuple[str, ...]:
-        """Return `('hypothesis', 'hypofuzz')`."""
-        return (*super().dev_dependencies(), "hypofuzz")
+        """Return `('hypothesis[fuzz]',)`."""
+        return (f"{super().dev_dependencies()[0]}[fuzz]",)
 
     @override
     def group(self) -> str:

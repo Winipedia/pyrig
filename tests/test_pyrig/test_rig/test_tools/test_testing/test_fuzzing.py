@@ -8,7 +8,7 @@ class TestFuzzTester:
 
     def test_dev_dependencies(self) -> None:
         """Test method."""
-        assert FuzzTester().dev_dependencies() == ("hypothesis", "hypofuzz")
+        assert FuzzTester().dev_dependencies() == ("hypothesis[fuzz]",)
 
     def test_group(self) -> None:
         """Test method."""
