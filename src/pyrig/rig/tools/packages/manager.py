@@ -62,10 +62,10 @@ class PackageManager(VersionControlHookTool):
 
     @override
     def version_control_ignore_patterns(self) -> tuple[str, ...]:
-        """Return `(".venv", "dist/")`."""
+        """Return ignore patterns for the virtual environment and distribution."""
         return (
             *super().version_control_ignore_patterns(),
-            ".venv",
+            self.venv_dir().as_posix(),
             f"{self.dist_dir().as_posix()}/",
         )
 
@@ -116,10 +116,11 @@ class PackageManager(VersionControlHookTool):
         return self.source_root() / self.package_name()
 
     def production_environment(self) -> dict[str, str]:
-        """Return uv settings for a preinstalled production environment.
+        """Return environment settings for a preinstalled production environment.
 
         The settings are:
 
+        - `PATH`: Prepend the configured environment's `bin` directory.
         - `UV_COMPILE_BYTECODE=1`: Compile Python files to bytecode during sync.
         - `UV_LOCKED=1`: Fail sync if the lockfile is missing or out of date.
         - `UV_NO_EDITABLE=1`: Install the project and editable dependencies
@@ -131,6 +132,7 @@ class PackageManager(VersionControlHookTool):
         does not check the lockfile or apply the installation settings above.
         """
         return {
+            **self.env_var_path(),
             **self.env_var_compile_bytecode(),
             **self.env_var_locked(),
             **self.env_var_no_editable(),
@@ -234,6 +236,14 @@ class PackageManager(VersionControlHookTool):
         """Return `{"UV_NO_SYNC": "1"}`."""
         return {self.env_var_name_no_install(): "1"}
 
+    def env_var_path(self) -> dict[str, str]:
+        """Return `PATH` with the virtual environment's `bin` directory prepended."""
+        path_var = self.env_var_name_path()
+        venv_bin_dir = self.venv_bin_dir().as_posix()
+        return {
+            path_var: f"{venv_bin_dir}:${{{path_var}}}",
+        }
+
     def lock_file(self) -> Path:
         """Return `Path("uv.lock")`, relative to the project root."""
         return Path("uv.lock")
@@ -307,6 +317,10 @@ class PackageManager(VersionControlHookTool):
         """Return the `uv` environment variable name for disabling sync."""
         return "UV_NO_SYNC"
 
+    def env_var_name_path(self) -> str:
+        """Return the environment variable name for the executable search path."""
+        return "PATH"
+
     def env_var_no_group(self, group: str) -> dict[str, str]:
         """Return an environment-variable mapping to exclude a group.
 
@@ -356,6 +370,10 @@ class PackageManager(VersionControlHookTool):
         """
         return self.args("remove", *args)
 
+    def venv_bin_dir(self) -> Path:
+        """Return the virtual environment's `bin` directory."""
+        return self.venv_dir() / "bin"
+
     def audit_args(self, *args: str) -> Args:
         """Construct `Args` for `uv audit`.
 
@@ -395,6 +413,10 @@ class PackageManager(VersionControlHookTool):
             pass_filenames=False,
             always_run=True,
         )
+
+    def venv_dir(self) -> Path:
+        """Return `Path(".venv")`, the project virtual-environment directory."""
+        return Path(".venv")
 
     def install_dependencies_args(self, *args: str) -> Args:
         """Construct `Args` for `uv sync`.

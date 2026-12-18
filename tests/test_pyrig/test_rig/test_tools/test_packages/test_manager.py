@@ -103,6 +103,10 @@ class TestPackageManager:
         """Test method."""
         assert PackageManager.I.env_var_name_no_install() == "UV_NO_SYNC"
 
+    def test_env_var_name_path(self) -> None:
+        """Test method."""
+        assert PackageManager.I.env_var_name_path() == "PATH"
+
     def test_env_var_no_editable(self) -> None:
         """Test method."""
         assert PackageManager.I.env_var_no_editable() == {"UV_NO_EDITABLE": "1"}
@@ -118,6 +122,10 @@ class TestPackageManager:
     def test_env_var_no_install(self) -> None:
         """Test method."""
         assert PackageManager.I.env_var_no_install() == {"UV_NO_SYNC": "1"}
+
+    def test_env_var_path(self) -> None:
+        """Test method."""
+        assert PackageManager.I.env_var_path() == {"PATH": ".venv/bin:${PATH}"}
 
     def test_group(self) -> None:
         """Test method."""
@@ -194,6 +202,7 @@ class TestPackageManager:
     def test_production_environment(self) -> None:
         """Test method."""
         assert PackageManager.I.production_environment() == {
+            "PATH": ".venv/bin:${PATH}",
             "UV_COMPILE_BYTECODE": "1",
             "UV_LOCKED": "1",
             "UV_NO_EDITABLE": "1",
@@ -263,6 +272,14 @@ class TestPackageManager:
         assert hook["stages"] == ["pre-push"]
         assert hook["always_run"] is True
         assert hook["pass_filenames"] is False
+
+    def test_venv_bin_dir(self) -> None:
+        """Test method."""
+        assert PackageManager.I.venv_bin_dir() == Path(".venv/bin")
+
+    def test_venv_dir(self) -> None:
+        """Test method."""
+        assert PackageManager.I.venv_dir() == Path(".venv")
 
     def test_version_args(self) -> None:
         """Test method."""
