@@ -1443,7 +1443,7 @@ wheels = [
 
 [[package]]
 name = "pyrig-fixtures"
-version = "2.29.17"
+version = "2.29.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyrig" },
@@ -1452,9 +1452,9 @@ dependencies = [
     { name = "pytest-mock" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/a4/72f6572eff1f2cf9542ce3d1cfcbecff5a45836ff8784063b13879b6f54e/pyrig_fixtures-2.29.17.tar.gz", hash = "sha256:d2d6a5a5ad8d2c2f2c363cbd0962dcde260a32e721e2589e7d8f1aacbe33866e", size = 15652, upload-time = "2026-12-21T17:56:38.321Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/a0/77dbc72dee7bb030468cab5999797d53e867b197ff5f628e254e8f813343/pyrig_fixtures-2.29.19.tar.gz", hash = "sha256:2c2f963561a480a5aa032646eb9869ed097cdff4daafb1773042492d68f96bff", size = 15662, upload-time = "2026-12-23T19:13:30.716Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/af/537fa37a001cc898b023e62e34dad0b43563b4ff8afe4373c81910b5d5d7/pyrig_fixtures-2.29.17-py3-none-any.whl", hash = "sha256:e6f41e7e72d186ca7202739b93164ea1d4c3a9d4cdb389256b7350a07dc3aa5c", size = 20201, upload-time = "2026-12-21T17:56:37.411Z" },
+    { url = "https://files.pythonhosted.org/packages/06/2e/c8965011da94710069302106a98d82a316e2d15cd477c1d2f1c5d29e3184/pyrig_fixtures-2.29.19-py3-none-any.whl", hash = "sha256:38adc271f86425c6c600592606c84086bd25eb1c6fb62644508abf81f7f746bd", size = 20201, upload-time = "2026-12-23T19:13:29.661Z" },
 ]
 
 [[package]]
