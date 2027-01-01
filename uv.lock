@@ -1283,16 +1283,16 @@ wheels = [
 
 [[package]]
 name = "pyorder"
-version = "1.1.17"
+version = "1.1.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx" },
     { name = "pyrig-runtime" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e3/f2/56fe44701e03e54ec34b328a1294b06a987fa483486e49d1d2da4575640a/pyorder-1.1.17.tar.gz", hash = "sha256:58aa5ef905f79117c37f09426d946861dd7004cb558e4dd0e8b19ac5a8e63d5e", size = 14933, upload-time = "2026-12-21T17:55:59.564Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/2e/91708b0288837d39b1d7d2d03d349d393f9caa7a28d965c19ea28971b9e2/pyorder-1.1.19.tar.gz", hash = "sha256:4502e70688a7b74ad887dfa7efb3c60ec382b829cd1b3aaebd738701defadc91", size = 14934, upload-time = "2026-12-23T19:13:45.737Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cc/48/d7edddc8d6df1779432c222115b9148f620b4de5fe350aa13968cba67aba/pyorder-1.1.17-py3-none-any.whl", hash = "sha256:7379cc77c6f91baacc4bf1142beb8a4f2aea63afade84fd1e73e73e25221f13f", size = 16156, upload-time = "2026-12-21T17:55:58.567Z" },
+    { url = "https://files.pythonhosted.org/packages/26/ce/55262750cb496be8f84e773fe1cace78bf2272ee2d69bbc8d5124115e6d9/pyorder-1.1.19-py3-none-any.whl", hash = "sha256:eee2f5324b77955c185ae01f4cfc02844d52c85990325dce994321140a7c9cea", size = 16158, upload-time = "2026-12-23T19:13:44.897Z" },
 ]
 
 [[package]]
