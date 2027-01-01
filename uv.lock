@@ -1537,14 +1537,14 @@ wheels = [
 
 [[package]]
 name = "pyrig-runtime"
-version = "3.28.17"
+version = "3.28.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7d/ea/87100b182ef93f8e5b3db522487851524a5284c11813949e653e45f1bb06/pyrig_runtime-3.28.17.tar.gz", hash = "sha256:6767e7133dd001cf50d2be11422b057c3590862a9c95c0c4421118e46a0279e3", size = 21660, upload-time = "2026-12-21T17:52:20.545Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d2/96/30f5d43d11b0dbe46313da91e93d2dbc5fc9069a4e4cad98dcbd9ec86ab4/pyrig_runtime-3.28.19.tar.gz", hash = "sha256:1ae8e1121031d6babfd251f3f35ad34e5e401565e4e6a4994f0040c47e97621e", size = 21667, upload-time = "2026-12-23T19:14:11.488Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f0/2c/604f68c51ba12e6eaaf9540758f8d1e6640dba372c2dc4bb351b1861a7d7/pyrig_runtime-3.28.17-py3-none-any.whl", hash = "sha256:35ddbec0ddc674a4b8e04460e89bc349d76bbc2800a7956237e4914761681e7d", size = 27875, upload-time = "2026-12-21T17:52:19.815Z" },
+    { url = "https://files.pythonhosted.org/packages/38/00/3f6d3e661b20a8b37b63762bd97a0223e4f4b2ced07364e2d638db64ab69/pyrig_runtime-3.28.19-py3-none-any.whl", hash = "sha256:3b85f23d66c9a2dee2d9392c6461fa285128d85224544073c5a597e9b480d271", size = 27874, upload-time = "2026-12-23T19:14:10.462Z" },
 ]
 
 [[package]]
